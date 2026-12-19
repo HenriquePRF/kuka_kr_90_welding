@@ -1,0 +1,10 @@
+# ROS 2 / colcon artifacts
+kr_ws/build/
+kr_ws/install/
+kr_ws/log/
+COLCON_IGNORE
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/

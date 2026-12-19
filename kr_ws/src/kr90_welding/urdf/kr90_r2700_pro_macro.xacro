@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    KUKA KR 90 R2700 pro (dimensions and limits from KR_90_datasheet.pdf).
+    Uses KUKA QUANTEC-1 joint convention where [0, -pi/2, pi/2, 0, 0, 0] is the
+    L-shaped datasheet pose. STL meshes are already transformed into each link frame.
+  -->
+  <xacro:macro name="kuka_kr90_r2700_pro" params="prefix:=''">
+
+    <material name="${prefix}kuka_orange">
+      <color rgba="1.0 0.42 0.0 1.0"/>
+    </material>
+    <material name="${prefix}kuka_dark_grey">
+      <color rgba="0.22 0.22 0.24 1.0"/>
+    </material>
+    <material name="${prefix}torch_silver">
+      <color rgba="0.72 0.74 0.76 1.0"/>
+    </material>
+    <material name="${prefix}torch_copper">
+      <color rgba="0.78 0.45 0.22 1.0"/>
+    </material>
+
+    <link name="${prefix}base_link">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/base_link.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_dark_grey"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_1">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/link_1.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_orange"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_2">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/link_2.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_orange"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_3">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/link_3.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_orange"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_4">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/link_4.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_orange"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_5">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/link_5.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_orange"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_6">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kr90/visual/link_6.stl"/>
+        </geometry>
+        <material name="${prefix}kuka_dark_grey"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}tool0"/>
+
+    <!-- Thin 0.25 m welding torch rod ending at TCP frame F_t -->
+    <link name="${prefix}tcp_link">
+      <visual>
+        <origin xyz="0.0 0.0 -0.14" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.008" length="0.22"/>
+        </geometry>
+        <material name="${prefix}torch_silver"/>
+      </visual>
+      <visual>
+        <origin xyz="0.0 0.0 -0.015" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.004" length="0.03"/>
+        </geometry>
+        <material name="${prefix}torch_copper"/>
+      </visual>
+    </link>
+
+    <joint name="${prefix}joint_1" type="revolute">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}link_1"/>
+      <origin xyz="0.0 0.0 0.675" rpy="0.0 0.0 0.0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-185)}" upper="${radians(185)}" effort="9600.0" velocity="${radians(136)}"/>
+    </joint>
+
+    <joint name="${prefix}joint_2" type="revolute">
+      <parent link="${prefix}link_1"/>
+      <child link="${prefix}link_2"/>
+      <origin xyz="0.350 0.0 0.0" rpy="${-pi/2} 0.0 0.0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-140)}" upper="${radians(-5)}" effort="9600.0" velocity="${radians(130)}"/>
+    </joint>
+
+    <joint name="${prefix}joint_3" type="revolute">
+      <parent link="${prefix}link_2"/>
+      <child link="${prefix}link_3"/>
+      <origin xyz="1.150 0.0 0.0" rpy="0.0 0.0 ${-pi/2}"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-120)}" upper="${radians(155)}" effort="6650.0" velocity="${radians(120)}"/>
+    </joint>
+
+    <!-- Joint 4 placed at spherical wrist center (a3 = -0.041 m, d4 = 1.200 m) -->
+    <joint name="${prefix}joint_4" type="revolute">
+      <parent link="${prefix}link_3"/>
+      <child link="${prefix}link_4"/>
+      <origin xyz="-0.041 1.200 0.0" rpy="${pi/2} 0.0 0.0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-350)}" upper="${radians(350)}" effort="2170.0" velocity="${radians(292)}"/>
+    </joint>
+
+    <joint name="${prefix}joint_5" type="revolute">
+      <parent link="${prefix}link_4"/>
+      <child link="${prefix}link_5"/>
+      <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0.0 0.0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-125)}" upper="${radians(125)}" effort="2170.0" velocity="${radians(258)}"/>
+    </joint>
+
+    <joint name="${prefix}joint_6" type="revolute">
+      <parent link="${prefix}link_5"/>
+      <child link="${prefix}link_6"/>
+      <origin xyz="0.0 0.0 0.0" rpy="${pi/2} 0.0 0.0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-350)}" upper="${radians(350)}" effort="1270.0" velocity="${radians(284)}"/>
+    </joint>
+
+    <!-- Flange frame (d6 = 0.215 m, +Z pointing outward) -->
+    <joint name="${prefix}link_6-tool0" type="fixed">
+      <parent link="${prefix}link_6"/>
+      <child link="${prefix}tool0"/>
+      <origin xyz="0.0 0.0 -0.215" rpy="0.0 ${pi} 0.0"/>
+    </joint>
+
+    <!-- TCP frame F_t at tip of 0.25 m welding torch -->
+    <joint name="${prefix}tool0-tcp" type="fixed">
+      <parent link="${prefix}tool0"/>
+      <child link="${prefix}tcp_link"/>
+      <origin xyz="0.0 0.0 0.25" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

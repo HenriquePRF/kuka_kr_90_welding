@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    KUKA KP2-HV500 2R tilt-turn positioner.
+    Measured from KP2-HV500.stp: tilt axis at z = 0.350 m, faceplate top at z = 0.500 m.
+    Base is rotated 180 deg around Z so the drive housing faces away from the manipulator.
+  -->
+  <xacro:macro name="kuka_kp2_hv500" params="prefix:='table_'">
+
+    <material name="${prefix}kp2_grey">
+      <color rgba="0.45 0.48 0.52 1.0"/>
+    </material>
+    <material name="${prefix}kp2_orange">
+      <color rgba="1.0 0.42 0.0 1.0"/>
+    </material>
+    <material name="${prefix}kp2_silver">
+      <color rgba="0.78 0.80 0.82 1.0"/>
+    </material>
+    <material name="${prefix}workpiece_grey">
+      <color rgba="0.55 0.55 0.58 1.0"/>
+    </material>
+
+    <link name="${prefix}base_link">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kp2_hv500/visual/base_link.stl"/>
+        </geometry>
+        <material name="${prefix}kp2_grey"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_1">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kp2_hv500/visual/link_1.stl"/>
+        </geometry>
+        <material name="${prefix}kp2_orange"/>
+      </visual>
+    </link>
+
+    <link name="${prefix}link_2">
+      <visual>
+        <geometry>
+          <mesh filename="package://kr90_welding/meshes/kp2_hv500/visual/link_2.stl"/>
+        </geometry>
+        <material name="${prefix}kp2_silver"/>
+      </visual>
+    </link>
+
+    <!-- Workpiece block rising from faceplate to 2 mm below F_de so RViz paths stay visible -->
+    <link name="${prefix}deposition_frame">
+      <visual>
+        <origin xyz="0.0 0.0 -0.051" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.16 0.14 0.098"/>
+        </geometry>
+        <material name="${prefix}workpiece_grey"/>
+      </visual>
+    </link>
+
+    <joint name="${prefix}joint_1" type="revolute">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}link_1"/>
+      <origin xyz="0.0 0.0 0.350" rpy="0.0 0.0 0.0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${radians(-135)}" upper="${radians(135)}" effort="2000.0" velocity="${pi / 1.9}"/>
+    </joint>
+
+    <joint name="${prefix}joint_2" type="revolute">
+      <parent link="${prefix}link_1"/>
+      <child link="${prefix}link_2"/>
+      <origin xyz="0.0 0.0 0.150" rpy="0.0 0.0 0.0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${radians(-185)}" upper="${radians(185)}" effort="2000.0" velocity="${pi / 1.8}"/>
+    </joint>
+
+    <!-- T_{t2,de}: translation (0, 0, 0.10) m -->
+    <joint name="${prefix}link_2-deposition" type="fixed">
+      <parent link="${prefix}link_2"/>
+      <child link="${prefix}deposition_frame"/>
+      <origin xyz="0.0 0.0 0.100" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="kr90_kp2_workcell">
+
+  <xacro:include filename="$(find kr90_welding)/urdf/kr90_r2700_pro_macro.xacro"/>
+  <xacro:include filename="$(find kr90_welding)/urdf/kp2_hv500_macro.xacro"/>
+
+  <xacro:kuka_kr90_r2700_pro prefix=""/>
+  <xacro:kuka_kp2_hv500 prefix="table_"/>
+
+  <!-- T_at: table base F_tb relative to manipulator base F_ab -->
+  <joint name="base_link-table_base_link" type="fixed">
+    <parent link="base_link"/>
+    <child link="table_base_link"/>
+    <origin xyz="0.90 0.00 -0.48" rpy="0.0 0.0 ${pi}"/>
+  </joint>
+
+</robot>
